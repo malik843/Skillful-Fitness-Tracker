@@ -25,8 +25,22 @@
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
+    "fonts": [
+      "./assets/fonts/SF-Compact-Rounded-Regular.otf",
+      "./assets/fonts/SF-Compact-Rounded-Semibold.otf",
+      "./assets/fonts/SF-Compact-Rounded-Bold.otf"
+    ],
     "plugins": [
-      "expo-router",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/SFCompactRounded-Regular.otf",
+            "./assets/fonts/SFCompactRounded-Semibold.otf",
+            "./assets/fonts/SFCompactRounded-Bold.otf"
+          ]
+        }
+      ],
       [
         "expo-splash-screen",
         {
@@ -38,10 +52,10 @@
             "backgroundColor": "#000000"
           }
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
-      "typedRoutes": true,
       "reactCompiler": true
     }
   }
