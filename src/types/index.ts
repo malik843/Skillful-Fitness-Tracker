@@ -20,14 +20,21 @@ export interface User {
 export interface Exercise {
   exercise_id: string;
   name: string;
-  body_part: string;
-  target_muscle: string;
-  equipment: string;
-  gif_url?: string;
-  instructions?: string;
+  body_part: string;           // normalized: first bodyParts element, lowercased
+  target_muscle: string;       // normalized: first targetMuscles element, lowercased
+  secondary_muscles?: string;  // JSON stringified array
+  equipment: string;           // normalized: first equipments element, lowercased
+  image_url?: string;          // replaces gif_url — .webp CDN URL
+  image_url_360?: string;      // thumbnail resolution
+  video_url?: string;          // .mp4 CDN URL
+  overview?: string;           // exercise description
+  instructions?: string;       // JSON stringified array
+  exercise_tips?: string;      // JSON stringified array
+  exercise_type?: string;      // e.g. "STRENGTH", "CARDIO"
   met_value?: number;
   intensity_category?: IntensityCategory;
   seeded_at?: string;
+  detail_fetched_at?: string;
 }
 
 export interface Routine {

@@ -26,11 +26,11 @@ export function ExerciseCard({ exercise, onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel={exercise.name}
     >
-      {/* GIF / placeholder thumbnail */}
+      {/* Thumbnail — .webp 360p from v2 API */}
       <View style={styles.thumb}>
-        {exercise.gif_url ? (
+        {exercise.image_url_360 ? (
           <Image
-            source={{ uri: exercise.gif_url }}
+            source={{ uri: exercise.image_url_360 }}
             style={StyleSheet.absoluteFill}
             resizeMode="cover"
           />

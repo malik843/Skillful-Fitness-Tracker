@@ -18,13 +18,21 @@ export const CREATE_TABLES_SQL = [
     name TEXT NOT NULL,
     body_part TEXT NOT NULL,
     target_muscle TEXT NOT NULL,
+    secondary_muscles TEXT,
     equipment TEXT NOT NULL,
-    gif_url TEXT,
+    image_url TEXT,
+    image_url_360 TEXT,
+    video_url TEXT,
+    overview TEXT,
     instructions TEXT,
+    exercise_tips TEXT,
+    exercise_type TEXT,
     met_value REAL,
     intensity_category TEXT CHECK(intensity_category IN ('light', 'moderate', 'vigorous')),
-    seeded_at TEXT
+    seeded_at TEXT,
+    detail_fetched_at TEXT
   )`,
+
 
   `CREATE TABLE IF NOT EXISTS routines (
     routine_id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -10,25 +10,33 @@ import {
 import { UserProvider } from './src/context/UserContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { runMigrations } from './src/db';
+import { hydrateExercises } from './src/services/hydration';
+import { requestNotificationPermission } from './src/services/neatReminder';
 
 
-const fontMap = Platform.OS === 'ios'
-  ? {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      'SFCompactRounded-Regular':  require('./assets/fonts/SF-Compact-Rounded-Regular.otf'),
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      'SFCompactRounded-Semibold': require('./assets/fonts/SF-Compact-Rounded-Semibold.otf'),
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      'SFCompactRounded-Bold':     require('./assets/fonts/SF-Compact-Rounded-Bold.otf'),
-      Nunito_400Regular,
-      Nunito_600SemiBold,
-      Nunito_700Bold,
-    }
-  : {
-      Nunito_400Regular,
-      Nunito_600SemiBold,
-      Nunito_700Bold,
-    };
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+/**
+ * Build the font map for the current platform.
+ *
+ * iOS: SF Compact Rounded — files in assets/fonts/ (hyphenated filenames).
+ * Android: Nunito from @expo-google-fonts/nunito.
+ */
+const fontMap =
+  Platform.OS === 'ios'
+    ? {
+        'SFCompactRounded-Regular': require('./assets/fonts/SF-Compact-Rounded-Regular.otf'),
+        'SFCompactRounded-Semibold': require('./assets/fonts/SF-Compact-Rounded-Semibold.otf'),
+        'SFCompactRounded-Bold': require('./assets/fonts/SF-Compact-Rounded-Bold.otf'),
+        Nunito_400Regular,
+        Nunito_600SemiBold,
+        Nunito_700Bold,
+      }
+    : {
+        Nunito_400Regular,
+        Nunito_600SemiBold,
+        Nunito_700Bold,
+      };
 
 export default function App() {
   const [dbReady, setDbReady] = useState(false);
@@ -36,9 +44,20 @@ export default function App() {
   const [fontsLoaded] = useFonts(fontMap);
 
   useEffect(() => {
-    runMigrations()
-      .then(() => setDbReady(true))
-      .catch((e) => console.error('Migration failed:', e));
+    const init = async () => {
+      await runMigrations();
+      try {
+        await hydrateExercises();
+      } catch (e) {
+        // Do not let a live ExerciseDB failure block the app from opening.
+        // The Exercises tab will simply show whatever's already synced
+        // (possibly nothing yet) — better than an infinite loading screen.
+        console.error('Exercise hydration failed, continuing without it:', e);
+      }
+      await requestNotificationPermission();
+      setDbReady(true);
+    };
+    init().catch((e) => console.error('App init failed:', e));
   }, []);
 
   const appReady = dbReady && fontsLoaded;
@@ -52,10 +71,12 @@ export default function App() {
   }
 
   return (
-    <UserProvider>
-      <NavigationContainer>
-        <RootNavigator />
-      </NavigationContainer>
-    </UserProvider>
+    <SafeAreaProvider>
+      <UserProvider>
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </UserProvider>
+    </SafeAreaProvider>
   );
 }
